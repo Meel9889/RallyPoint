@@ -28,8 +28,10 @@ const loginSchema = z.object({
 function refreshCookieOptions() {
   return {
     httpOnly: true,
+    // Production: client (Vercel) and API are on different sites, so the cookie
+    // must be SameSite=None; Secure to be sent on cross-site fetches.
     secure: config.isProd,
-    sameSite: 'lax',
+    sameSite: config.isProd ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/auth',
   };
