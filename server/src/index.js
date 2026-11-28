@@ -10,6 +10,7 @@ const { errorHandler } = require('./middleware/error');
 const { initSocket } = require('./socket');
 
 const app = express();
+app.set('trust proxy', 1); // behind a hosting proxy (Render etc.) – real client IPs for rate limiting
 app.use(cors({ origin: config.clientOrigin, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
