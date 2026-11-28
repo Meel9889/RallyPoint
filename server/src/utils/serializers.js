@@ -1,0 +1,11 @@
+function publicUser(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+    profile: user.profile || null,
+  };
+}
+
+module.exports = { publicUser };

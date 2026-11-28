@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rallypoint
+      POSTGRES_PASSWORD: rallypoint
+      POSTGRES_DB: rallypoint
+    ports:
+      - "5432:5432"
+    volumes:
+      - rallypoint-db:/var/lib/postgresql/data
+
+volumes:
+  rallypoint-db:
