@@ -26,7 +26,7 @@ export default function Navbar() {
               className="btn btn-ghost btn-sm"
               onClick={async () => {
                 await logout();
-                navigate('/login');
+                navigate('/');
               }}
             >
               Log out
