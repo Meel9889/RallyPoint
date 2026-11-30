@@ -83,9 +83,9 @@ const newCode = () => String(crypto.randomInt(0, 10 ** config.otp.length)).padSt
 function refreshCookieOptions() {
   return {
     httpOnly: true,
+    // Production: client (Vercel) and API are on different sites, so the cookie
+    // must be SameSite=None; Secure to be sent on cross-site fetches.
     secure: config.isProd,
-    // In production the site (Vercel) and API live on different domains, so
-    // the cookie must be SameSite=None (which requires Secure) to be sent.
     sameSite: config.isProd ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/auth',
