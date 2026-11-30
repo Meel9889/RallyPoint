@@ -30,7 +30,7 @@ export default function Landing() {
             RallyPoint
           </Link>
           <nav className="lp-nav-actions" aria-label="Account">
-            <Link to="/login" className="lp-nav-link">
+            <Link to="/login" className="lp-btn lp-btn-outline lp-btn-sm lp-btn-nav">
               Log in
             </Link>
             <Link to="/register" className="lp-btn lp-btn-lime lp-btn-sm">

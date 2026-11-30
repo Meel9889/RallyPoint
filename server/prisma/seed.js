@@ -16,6 +16,16 @@ const users = [
 async function main() {
   const courtCount = await require('./courts').seedCourts(prisma);
   console.log('Courts synced:', courtCount);
+
+  // Every demo game is played at one of the real courts above.
+  const courtRows = await prisma.court.findMany({ orderBy: { id: 'asc' } });
+  const courtByName = new Map(courtRows.map((c) => [c.name, c]));
+  const atCourt = (c) => ({ courtId: c.id, venue: c.name, city: c.city, lat: c.lat, lng: c.lng });
+  const court = (name) => {
+    const c = courtByName.get(name);
+    if (!c) throw new Error(`Seed court not found: ${name}`);
+    return atCourt(c);
+  };
   const passwordHash = await bcrypt.hash('password123', 10);
   const created = {};
   for (const u of users) {
@@ -79,13 +89,11 @@ async function main() {
 
   await prisma.match.upsert({
     where: { id: 1 },
-    update: { scheduledAt: at(1, 18), status: 'OPEN' },
+    update: { scheduledAt: at(1, 18), status: 'OPEN', ...court('Jaipur Pickle Ball Club') },
     create: {
       id: 1,
       title: 'Club Open Play - Doubles',
-      venue: 'Central Park Courts',
-      city: 'Jaipur',
-      lat: 26.915, lng: 75.8,
+      ...court('Jaipur Pickle Ball Club'),
       scheduledAt: at(1, 18),
       durationMin: 120,
       playerLimit: 8,
@@ -103,13 +111,11 @@ async function main() {
 
   await prisma.match.upsert({
     where: { id: 2 },
-    update: { scheduledAt: at(2, 7), status: 'OPEN' },
+    update: { scheduledAt: at(2, 7), status: 'OPEN', ...court('Court Culture') },
     create: {
       id: 2,
       title: 'Morning Crew - 7 AM Singles',
-      venue: 'C-Scheme Courts',
-      city: 'Jaipur',
-      lat: 26.905, lng: 75.795,
+      ...court('Court Culture'),
       scheduledAt: at(2, 7),
       durationMin: 90,
       playerLimit: 4,
@@ -126,13 +132,11 @@ async function main() {
 
   await prisma.match.upsert({
     where: { id: 3 },
-    update: { scheduledAt: at(3, 17), status: 'OPEN' },
+    update: { scheduledAt: at(3, 17), status: 'OPEN', ...court('Pickle Park') },
     create: {
       id: 3,
       title: 'Casual Saturday Knockaround',
-      venue: 'Malviya Nagar Courts',
-      city: 'Jaipur',
-      lat: 26.86, lng: 75.81,
+      ...court('Pickle Park'),
       scheduledAt: at(3, 17),
       durationMin: 120,
       playerLimit: 6,
@@ -149,24 +153,21 @@ async function main() {
   // A few more demo games spread over the next ~10 days (re-running the seed
   // moves every demo game forward again, so the calendar never goes stale).
   const extra = [
-    { id: 4, title: 'Sunrise Dinks', venue: 'Vaishali Nagar Courts', lat: 26.911, lng: 75.743, days: 4, hour: 6, durationMin: 90, playerLimit: 4, creator: 'meera@example.com', players: ['meera@example.com', 'dev@example.com'] },
-    { id: 5, title: 'After-work Doubles', venue: 'Raja Park Courts', lat: 26.893, lng: 75.826, days: 5, hour: 19, durationMin: 90, playerLimit: 4, creator: 'anaya@example.com', communityId: club.id, players: ['anaya@example.com', 'sara@example.com', 'kabir@example.com', 'dev@example.com'] },
-    { id: 6, title: 'Beginner Clinic Rally', venue: 'Mansarovar Sports Complex', lat: 26.85, lng: 75.765, days: 6, hour: 10, durationMin: 120, playerLimit: 8, creator: 'anaya@example.com', communityId: club.id, players: ['anaya@example.com', 'sara@example.com'] },
-    { id: 7, title: 'Late Night Pickle', venue: 'C-Scheme Courts', lat: 26.905, lng: 75.795, days: 8, hour: 21, durationMin: 90, playerLimit: 4, creator: 'rohan@example.com', communityId: crew.id, players: ['rohan@example.com'] },
-    { id: 8, title: 'Weekend Ladder', venue: 'Central Park Courts', lat: 26.915, lng: 75.8, days: 10, hour: 8, durationMin: 150, playerLimit: 8, creator: 'meera@example.com', players: ['meera@example.com', 'priya@example.com', 'rohan@example.com'] },
+    { id: 4, title: 'Sunrise Dinks', court: 'Zest Pickleball', days: 4, hour: 6, durationMin: 90, playerLimit: 4, creator: 'meera@example.com', players: ['meera@example.com', 'dev@example.com'] },
+    { id: 5, title: 'After-work Doubles', court: 'Courtside - The Pickleball Club', days: 5, hour: 19, durationMin: 90, playerLimit: 4, creator: 'anaya@example.com', communityId: club.id, players: ['anaya@example.com', 'sara@example.com', 'kabir@example.com', 'dev@example.com'] },
+    { id: 6, title: 'Beginner Clinic Rally', court: 'DSA Pickleball', days: 6, hour: 10, durationMin: 120, playerLimit: 8, creator: 'anaya@example.com', communityId: club.id, players: ['anaya@example.com', 'sara@example.com'] },
+    { id: 7, title: 'Late Night Pickle', court: 'PickleBolt Club', days: 8, hour: 21, durationMin: 90, playerLimit: 4, creator: 'rohan@example.com', communityId: crew.id, players: ['rohan@example.com'] },
+    { id: 8, title: 'Weekend Ladder', court: 'Pickle Pro Club', days: 10, hour: 8, durationMin: 150, playerLimit: 8, creator: 'meera@example.com', players: ['meera@example.com', 'priya@example.com', 'rohan@example.com'] },
   ];
   for (const m of extra) {
     const status = m.players.length >= m.playerLimit ? 'FULL' : 'OPEN';
     await prisma.match.upsert({
       where: { id: m.id },
-      update: { scheduledAt: at(m.days, m.hour), status },
+      update: { scheduledAt: at(m.days, m.hour), status, ...court(m.court) },
       create: {
         id: m.id,
         title: m.title,
-        venue: m.venue,
-        city: 'Jaipur',
-        lat: m.lat,
-        lng: m.lng,
+        ...court(m.court),
         scheduledAt: at(m.days, m.hour),
         durationMin: m.durationMin,
         playerLimit: m.playerLimit,
@@ -197,14 +198,6 @@ async function main() {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const DEMO_VENUES = [
-    { venue: 'Central Park Courts', lat: 26.915, lng: 75.8 },
-    { venue: 'C-Scheme Courts', lat: 26.905, lng: 75.795 },
-    { venue: 'Malviya Nagar Courts', lat: 26.86, lng: 75.81 },
-    { venue: 'Vaishali Nagar Courts', lat: 26.911, lng: 75.743 },
-    { venue: 'Raja Park Courts', lat: 26.893, lng: 75.826 },
-    { venue: 'Mansarovar Sports Complex', lat: 26.85, lng: 75.765 },
-  ];
   const FORMATS = [
     { name: 'Doubles', limit: 4 },
     { name: 'Doubles', limit: 4 },
@@ -234,17 +227,14 @@ async function main() {
         start.setHours(Math.floor(min / 60), min % 60, 0, 0);
         if (start.getTime() < Date.now() + 60 * 60 * 1000) continue; // not in the past
         const format = pick(rng, FORMATS);
-        const place = pick(rng, DEMO_VENUES);
+        const place = atCourt(pick(rng, courtRows));
         const joined = Math.min(POOL.length, 1 + Math.floor(rng() * format.limit));
         const offset = Math.floor(rng() * POOL.length);
         const players = Array.from({ length: joined }, (_, i) => POOL[(offset + i) % POOL.length]);
         await prisma.match.create({
           data: {
             title: `${pick(rng, part.names)} ${format.name}`,
-            venue: place.venue,
-            city: 'Jaipur',
-            lat: place.lat,
-            lng: place.lng,
+            ...place,
             scheduledAt: start,
             durationMin: pick(rng, [60, 90, 120]),
             playerLimit: format.limit,

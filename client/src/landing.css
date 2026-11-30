@@ -225,6 +225,14 @@ body:has(.landing) {
   box-shadow: inset 0 0 0 1.5px var(--rp-offwhite);
 }
 
+/* Nav "Log in": solid fill so it stays readable when the paddle passes behind. */
+.lp-btn-nav {
+  background: var(--rp-forest);
+}
+.lp-btn-nav:hover {
+  background: #17513d;
+}
+
 .lp-btn-sm {
   min-height: 42px;
   padding: 0 20px;
