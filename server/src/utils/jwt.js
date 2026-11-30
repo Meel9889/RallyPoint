@@ -10,4 +10,15 @@ const signRefresh = (user) =>
 const verifyAccess = (token) => jwt.verify(token, config.jwtAccessSecret);
 const verifyRefresh = (token) => jwt.verify(token, config.jwtRefreshSecret);
 
-module.exports = { signAccess, signRefresh, verifyAccess, verifyRefresh };
+// Proof that an email passed the sign-up code check. Signed with a derived
+// secret so it can never be accepted as an access token (or vice versa).
+const signupSecret = () => `${config.jwtAccessSecret}:signup`;
+const signSignup = (email) =>
+  jwt.sign({ email, purpose: 'signup' }, signupSecret(), { expiresIn: config.otp.signupTtl });
+const verifySignup = (token) => {
+  const payload = jwt.verify(token, signupSecret());
+  if (payload.purpose !== 'signup' || typeof payload.email !== 'string') throw new Error('Bad token');
+  return payload;
+};
+
+module.exports = { signAccess, signRefresh, verifyAccess, verifyRefresh, signSignup, verifySignup };

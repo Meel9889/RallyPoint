@@ -1201,6 +1201,407 @@ html:has(.landing) {
   }
 }
 
+/* ---- Auth popup -------------------------------------------------------- */
+
+html:has(.auth-modal[open]) {
+  overflow: hidden;
+}
+
+.auth-modal {
+  width: min(460px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100svh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--lp-ink);
+  font-family: var(--rp-font-body);
+  overflow: visible;
+}
+.auth-modal::backdrop {
+  background: rgba(4, 20, 14, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.auth-modal[open] {
+  animation: auth-in 0.35s var(--lp-ease);
+}
+@keyframes auth-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.auth-modal-card {
+  max-height: calc(100svh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 24px;
+  background: var(--rp-offwhite);
+  box-shadow: 0 40px 100px -30px rgba(0, 10, 6, 0.7);
+}
+
+.auth-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auth-modal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--rp-font-display);
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-size: 1rem;
+}
+.auth-modal-brand .lp-brand-ball {
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.12);
+}
+.auth-modal-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-right: -6px;
+  border: 1px solid var(--lp-line);
+  border-radius: 50%;
+  background: var(--lp-card);
+  color: var(--lp-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.auth-modal-close:hover {
+  border-color: var(--lp-ink-2);
+}
+
+.auth-modal-title {
+  margin: 22px 0 18px;
+  font-family: var(--rp-font-display);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 22px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ebe9df;
+}
+.auth-tabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lp-ink-2);
+  font-family: var(--rp-font-display);
+  font-weight: 700;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.auth-tabs button.is-active {
+  background: var(--rp-forest);
+  color: var(--rp-offwhite);
+}
+
+.auth-modal :where(button):focus-visible,
+.auth-modal :where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--rp-forest);
+  outline-offset: 2px;
+}
+
+/* Forms inside the popup */
+
+.af-form {
+  display: grid;
+  gap: 14px;
+}
+.af-form p {
+  margin: 0;
+}
+.auth-modal label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--lp-ink-2);
+}
+.auth-modal input,
+.auth-modal select,
+.auth-modal textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--lp-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lp-ink);
+  font: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming on focus */
+  font-weight: 400;
+  transition: border-color 0.2s;
+}
+.auth-modal input:hover,
+.auth-modal select:hover,
+.auth-modal textarea:hover {
+  border-color: rgba(15, 61, 46, 0.35);
+}
+.auth-modal input:focus,
+.auth-modal select:focus,
+.auth-modal textarea:focus {
+  border-color: var(--rp-forest);
+  outline: 2px solid var(--rp-forest);
+  outline-offset: -1px;
+}
+.auth-modal input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.auth-modal .lp-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+.auth-modal .lp-btn {
+  min-height: 52px;
+  border: 0;
+  cursor: pointer;
+}
+
+.af-text {
+  font-size: 0.92rem;
+  color: var(--lp-ink-2);
+}
+.af-small {
+  font-size: 0.78rem;
+  color: var(--lp-ink-3);
+}
+.af-foot {
+  margin: 18px 0 0;
+  font-size: 0.88rem;
+  text-align: center;
+  color: var(--lp-ink-3);
+}
+.af-form .af-foot {
+  margin-top: 4px;
+}
+.af-form .af-small:last-child {
+  text-align: center;
+}
+
+.af-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lp-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 61, 46, 0.35);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.af-link:disabled {
+  color: var(--lp-ink-3);
+  text-decoration: none;
+  cursor: default;
+}
+
+.af-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 0.88rem;
+}
+.af-row-center {
+  justify-content: center;
+}
+
+.af-resend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(15, 61, 46, 0.22);
+  border-radius: 14px;
+  font-size: 0.88rem;
+  color: var(--lp-ink-2);
+}
+.af-resend-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--rp-forest);
+  border-radius: 999px;
+  background: var(--lp-card);
+  color: var(--rp-forest);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.af-resend-btn:hover:not(:disabled) {
+  background: var(--rp-forest);
+  color: var(--rp-offwhite);
+}
+.af-resend-btn:disabled {
+  border-color: var(--lp-line);
+  color: var(--lp-ink-3);
+  cursor: default;
+}
+.af-timer {
+  font-family: var(--rp-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--lp-ink);
+}
+
+.af-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.af-password {
+  position: relative;
+  display: block;
+}
+.af-password input {
+  padding-right: 4rem;
+}
+.af-password .af-link {
+  position: absolute;
+  top: 50%;
+  right: 0.9rem;
+  transform: translateY(-50%);
+  font-size: 0.82rem;
+}
+
+.af-error {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #f3c4bf;
+  border-radius: 12px;
+  background: #fdeeec;
+  color: #a1261b;
+  font-size: 0.86rem;
+}
+.af-notice {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(46, 125, 79, 0.28);
+  border-radius: 12px;
+  background: rgba(46, 125, 79, 0.09);
+  color: #1d5638;
+  font-size: 0.86rem;
+}
+.af-hint {
+  font-size: 0.78rem;
+  color: #a1261b;
+}
+
+.auth-modal .af-otp {
+  font-family: var(--rp-font-mono);
+  font-size: 1.6rem;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.af-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--lp-ink-3);
+}
+.af-steps li {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--lp-line);
+}
+.af-steps span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e4e2d8;
+  color: var(--lp-ink-2);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.af-steps .is-current {
+  color: var(--lp-ink);
+  font-weight: 600;
+  border-color: var(--rp-forest);
+}
+.af-steps .is-current span {
+  background: var(--rp-forest);
+  color: var(--rp-offwhite);
+}
+.af-steps .is-done {
+  border-color: var(--rp-court);
+}
+.af-steps .is-done span {
+  background: var(--rp-lime);
+  color: var(--rp-forest);
+}
+
+.af-rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin: -6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--lp-ink-3);
+}
+.af-rules li::before {
+  content: "○ ";
+}
+.af-rules li.is-met {
+  color: var(--rp-court);
+  font-weight: 500;
+}
+.af-rules li.is-met::before {
+  content: "✓ ";
+}
+
+@media (max-width: 420px) {
+  .af-grid,
+  .af-rules {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---- Reduced motion ---------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1224,5 +1625,8 @@ html:has(.landing) {
   }
   .lp-footer-word text {
     transition: none;
+  }
+  .auth-modal[open] {
+    animation: none;
   }
 }

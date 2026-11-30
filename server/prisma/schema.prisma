@@ -35,6 +35,19 @@ model User {
   activities       Activity[]
 }
 
+// Pending sign-up email check: one row per address, holding the hashed
+// one-time code. Deleted once the account is created.
+model EmailVerification {
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  lastSentAt DateTime
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
+
 model Profile {
   id          Int     @id @default(autoincrement())
   userId      Int     @unique

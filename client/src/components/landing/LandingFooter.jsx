@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 // Placeholder contact details: replace with the real ones.
 const CONTACT = [
-  { label: 'hello@example.com', href: 'mailto:hello@example.com' },
+  { label: 'Gmail', href: 'mailto:meeldevanshu9889@example.com', external: true },
   { label: 'Instagram', href: 'https://instagram.com/', external: true },
   { label: 'Jaipur, India' },
 ];

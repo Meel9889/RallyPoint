@@ -2,8 +2,6 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/AppLayout.jsx';
 import HomeRoute from './components/HomeRoute.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
 import MatchDetail from './pages/MatchDetail.jsx';
 import CreateMatch from './pages/CreateMatch.jsx';
 import Communities from './pages/Communities.jsx';
@@ -13,11 +11,12 @@ import MyGames from './pages/MyGames.jsx';
 export default function App() {
   return (
     <Routes>
-      {/* Landing for logged-out visitors, Discover for logged-in players. */}
+      {/* Landing for logged-out visitors (with the log in / sign up popup on
+          /login and /register), Discover for logged-in players. */}
       <Route path="/" element={<HomeRoute />} />
+      <Route path="/login" element={<HomeRoute />} />
+      <Route path="/register" element={<HomeRoute />} />
       <Route element={<AppLayout />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/matches/new" element={<CreateMatch />} />
           <Route path="/matches/:id" element={<MatchDetail />} />

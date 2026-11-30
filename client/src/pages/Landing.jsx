@@ -1,13 +1,19 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CourtLines from '../components/landing/CourtLines.jsx';
 import RallyCanvas from '../components/landing/RallyCanvas.jsx';
 import GamePicker from '../components/landing/GamePicker.jsx';
 import LandingFooter from '../components/landing/LandingFooter.jsx';
+import AuthModal from '../components/auth/AuthModal.jsx';
 import '../landing.css';
+
+const AUTH_MODES = { '/login': 'login', '/register': 'register' };
 
 export default function Landing() {
   const [hasHit, setHasHit] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const authMode = AUTH_MODES[pathname] ?? null;
 
   return (
     <main className="landing">
@@ -61,6 +67,13 @@ export default function Landing() {
 
       <GamePicker />
       <LandingFooter />
+
+      <AuthModal
+        mode={authMode}
+        onClose={() => navigate('/', { replace: true })}
+        onSwitch={(mode) => navigate(mode === 'login' ? '/login' : '/register', { replace: true })}
+        onDone={() => navigate('/', { replace: true })}
+      />
     </main>
   );
 }
