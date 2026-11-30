@@ -13,6 +13,13 @@ enum Role {
   ADMIN
 }
 
+enum MatchLevel {
+  ALL
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
 enum MatchStatus {
   OPEN
   FULL
@@ -86,6 +93,19 @@ model CommunityMember {
   @@unique([communityId, userId])
 }
 
+model Court {
+  id      Int     @id @default(autoincrement())
+  name    String
+  address String
+  city    String
+  state   String
+  lat     Float
+  lng     Float
+  matches Match[]
+
+  @@unique([name, city])
+}
+
 model Match {
   id          Int           @id @default(autoincrement())
   title       String
@@ -97,10 +117,15 @@ model Match {
   durationMin Int
   playerLimit Int
   status      MatchStatus   @default(OPEN)
+  level       MatchLevel    @default(ALL)
+  // Seeded demo data. Remove before launch: DELETE FROM "Match" WHERE demo;
+  demo        Boolean       @default(false)
   creatorId   Int
   creator     User          @relation("MatchCreator", fields: [creatorId], references: [id])
   communityId Int?
   community   Community?    @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  courtId     Int?
+  court       Court?        @relation(fields: [courtId], references: [id], onDelete: SetNull)
   createdAt   DateTime      @default(now())
   players     MatchPlayer[]
   Activity    Activity[]

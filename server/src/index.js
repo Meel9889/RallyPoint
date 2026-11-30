@@ -10,6 +10,9 @@ const { errorHandler } = require('./middleware/error');
 const { initSocket } = require('./socket');
 
 const app = express();
+// Hosts like Render put one proxy in front of the app; trust it so rate
+// limiting sees real client IPs.
+if (config.isProd) app.set('trust proxy', 1);
 app.use(cors({ origin: config.clientOrigin, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());

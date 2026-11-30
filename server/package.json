@@ -8,7 +8,9 @@
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "db:push": "prisma db push",
-    "db:seed": "node prisma/seed.js"
+    "db:seed": "node prisma/seed.js",
+    "build": "prisma generate && prisma db push && node prisma/seed-courts.js",
+    "db:courts": "node prisma/seed-courts.js"
   },
   "dependencies": {
     "@prisma/client": "^5.18.0",
@@ -20,11 +22,11 @@
     "express-rate-limit": "^7.4.0",
     "jsonwebtoken": "^9.0.2",
     "nodemailer": "^10.6.1",
+    "prisma": "^5.18.0",
     "socket.io": "^4.7.5",
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4",
-    "prisma": "^5.18.0"
+    "nodemon": "^3.1.4"
   }
 }

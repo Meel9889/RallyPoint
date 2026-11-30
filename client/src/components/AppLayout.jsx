@@ -1,13 +1,13 @@
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
 
-// Shell for the app pages (navbar + centred container). The landing page
-// renders outside of it so its hero can go full-bleed.
-export default function AppLayout({ children }) {
+// Shell for the app pages. Most pages sit in the centred container; `bleed`
+// pages (e.g. Discover) lay out their own full-width sections.
+export default function AppLayout({ children, bleed = false }) {
   return (
     <>
       <Navbar />
-      <main className="container">{children ?? <Outlet />}</main>
+      <main className={bleed ? 'app-bleed' : 'container'}>{children ?? <Outlet />}</main>
     </>
   );
 }

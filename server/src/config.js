@@ -2,7 +2,12 @@ require('dotenv').config();
 
 module.exports = {
   port: Number(process.env.PORT) || 4000,
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  // One or more allowed front-end origins, comma-separated
+  // (e.g. https://rallypoint.vercel.app,http://localhost:5173).
+  clientOrigin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean),
   jwtAccessSecret: process.env.JWT_ACCESS_SECRET || 'dev-access-secret-change-me',
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-change-me',
   accessTtl: '15m',

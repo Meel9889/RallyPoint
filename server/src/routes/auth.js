@@ -84,7 +84,9 @@ function refreshCookieOptions() {
   return {
     httpOnly: true,
     secure: config.isProd,
-    sameSite: 'lax',
+    // In production the site (Vercel) and API live on different domains, so
+    // the cookie must be SameSite=None (which requires Secure) to be sent.
+    sameSite: config.isProd ? 'none' : 'lax',
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/auth',
   };
@@ -254,7 +256,8 @@ router.post('/logout', requireAuth, async (req, res) => {
   await prisma.user
     .update({ where: { id: req.user.id }, data: { refreshTokenHash: null } })
     .catch(() => {});
-  res.clearCookie('rp_refresh', { path: '/api/auth' });
+  const { maxAge, ...clearOptions } = refreshCookieOptions(); // must match how it was set
+  res.clearCookie('rp_refresh', clearOptions);
   res.json({ ok: true });
 });
 

@@ -9,12 +9,6 @@ body:has(.landing) {
   --lp-gutter: clamp(16px, 4.5vw, 64px);
   --lp-nav-h: 72px;
   --lp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --lp-ink: #0f241a;
-  --lp-ink-2: #3c4f45;
-  --lp-ink-3: #5c6b62;
-  --lp-line: rgba(15, 61, 46, 0.14);
-  --lp-card: #fdfcf8;
-  --lp-amber: #8a6400;
 
   display: block;
   color: var(--rp-offwhite);
@@ -213,7 +207,7 @@ body:has(.landing) {
   transform: scale(0.98);
 }
 
-.landing .lp-btn-lime {
+:is(.landing, .lp-cal) .lp-btn-lime {
   background: var(--rp-lime);
   color: var(--rp-forest);
 }
@@ -770,8 +764,7 @@ body:has(.landing) {
 }
 
 .lp-slot.is-last {
-  border-style: dashed;
-  border-color: rgba(138, 100, 0, 0.55);
+  border-color: rgba(138, 100, 0, 0.5);
   background: #f8f1dc;
 }
 .lp-slot.is-last .lp-slot-status {
@@ -779,22 +772,24 @@ body:has(.landing) {
 }
 
 .lp-slot.is-full {
-  background:
-    repeating-linear-gradient(135deg, rgba(15, 61, 46, 0) 0 6px, rgba(15, 61, 46, 0.06) 6px 7px),
-    #eeece3;
+  /* Team complete: calm, finished look (not a "booked" block). */
   border-color: transparent;
+  background: #f0eee6;
 }
 .lp-slot.is-full .lp-slot-time,
 .lp-slot.is-full .lp-slot-meta,
-.lp-slot.is-full .lp-slot-meta b {
-  color: var(--lp-ink-3);
-}
+.lp-slot.is-full .lp-slot-meta b,
 .lp-slot.is-full .lp-slot-status {
-  color: var(--lp-ink-3);
+  color: var(--lp-ink-2);
 }
 .lp-slot.is-full .lp-slot-status::before {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px currentColor;
+  content: "✓";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-size: 0.8rem;
+  letter-spacing: 0;
 }
 
 .lp-slot.is-host {
@@ -822,6 +817,14 @@ body:has(.landing) {
 }
 .lp-slot.is-dimmed .lp-slot-status {
   color: var(--lp-ink-3);
+}
+
+.lp-slot.is-joined {
+  border: 1.5px solid var(--rp-court);
+  background: rgba(46, 125, 79, 0.07);
+}
+.lp-slot.is-joined .lp-slot-status {
+  color: var(--rp-court);
 }
 
 .lp-slot.is-selected {
@@ -881,13 +884,16 @@ body:has(.landing) {
   background: var(--rp-forest);
 }
 .lp-legend .sw-last {
-  border: 1px dashed var(--lp-amber);
+  border: 1px solid var(--lp-amber);
   background: #f8f1dc;
 }
 .lp-legend .sw-full {
-  background:
-    repeating-linear-gradient(135deg, transparent 0 2px, rgba(15, 61, 46, 0.25) 2px 3px),
-    #eeece3;
+  border: 1px solid var(--lp-line);
+  background: #f0eee6;
+}
+.lp-legend .sw-joined {
+  border: 1.5px solid var(--rp-court);
+  background: rgba(46, 125, 79, 0.12);
 }
 .lp-legend .sw-host {
   border: 1px dashed rgba(15, 61, 46, 0.45);
@@ -896,6 +902,58 @@ body:has(.landing) {
   margin: 0;
   font-size: 0.78rem;
   color: var(--lp-ink-3);
+}
+
+/* Shared calendar (landing + Discover) --------------------------------- */
+
+.lp-cal button.lp-btn {
+  border: 0;
+  cursor: pointer;
+}
+.lp-cal .lp-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+.lp-cal-note {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(46, 125, 79, 0.08);
+  font-size: 0.88rem;
+  color: #1d5638;
+}
+.lp-cal-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--lp-ink-3);
+}
+.lp-cal-done {
+  margin: 4px 0 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: #eeece3;
+  font-weight: 600;
+  text-align: center;
+  color: var(--lp-ink-2);
+}
+.lp-cal-done.is-in {
+  background: rgba(46, 125, 79, 0.1);
+  color: #1d5638;
+}
+.lp-cal-error {
+  margin: 10px 0 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #f3c4bf;
+  border-radius: 12px;
+  background: #fdeeec;
+  color: #a1261b;
+  font-size: 0.86rem;
+}
+.lp-cal .lp-players {
+  flex-wrap: wrap;
 }
 
 /* Side panel ------------------------------------------------------------- */
@@ -1026,7 +1084,7 @@ body:has(.landing) {
   color: var(--lp-ink-2);
 }
 
-.landing .lp-btn-forest {
+:is(.landing, .lp-cal) .lp-btn-forest {
   background: var(--rp-forest);
   color: var(--rp-offwhite);
 }
@@ -1047,7 +1105,7 @@ body:has(.landing) {
   text-align: center;
   color: var(--lp-ink-3);
 }
-.landing .lp-panel-foot a {
+:is(.landing, .lp-cal) .lp-panel-foot a {
   color: var(--lp-ink);
   font-weight: 600;
   text-decoration: underline;

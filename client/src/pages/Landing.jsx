@@ -72,7 +72,7 @@ export default function Landing() {
         mode={authMode}
         onClose={() => navigate('/', { replace: true })}
         onSwitch={(mode) => navigate(mode === 'login' ? '/login' : '/register', { replace: true })}
-        onDone={() => navigate('/', { replace: true })}
+        onDone={() => navigate('/discovery', { replace: true })}
       />
     </main>
   );

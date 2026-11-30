@@ -9,15 +9,13 @@ const { boundingBox } = require('../utils/geo');
 
 const createSchema = z.object({
   title: z.string().min(3).max(80),
-  venue: z.string().min(2).max(120),
-  city: z.string().min(1).max(80),
-  lat: z.number().min(-90).max(90),
-  lng: z.number().min(-180).max(180),
+  courtId: z.number().int(),
   scheduledAt: z.coerce
     .date()
     .refine((d) => d > new Date(), { message: 'scheduledAt must be in the future' }),
   durationMin: z.number().int().min(15).max(300),
   playerLimit: z.number().int().min(2).max(32),
+  level: z.enum(['ALL', 'BEGINNER', 'INTERMEDIATE', 'ADVANCED']).optional(),
   communityId: z.number().int().optional(),
 });
 
@@ -27,6 +25,7 @@ const detailInclude = {
     orderBy: { joinedAt: 'asc' },
   },
   community: { select: { id: true, name: true, ownerId: true } },
+  court: { select: { id: true, name: true, address: true } },
   creator: { include: { profile: { select: { displayName: true } } } },
 };
 
@@ -111,6 +110,8 @@ router.get('/mine', requireAuth, async (req, res, next) => {
 router.post('/', requireAuth, validate(createSchema), async (req, res, next) => {
   try {
     const data = req.body;
+    const court = await prisma.court.findUnique({ where: { id: data.courtId } });
+    if (!court) throw new ApiError(400, 'COURT_NOT_FOUND', 'Pick a court from the list');
     if (data.communityId) {
       const membership = await prisma.communityMember.findUnique({
         where: { communityId_userId: { communityId: data.communityId, userId: req.user.id } },
@@ -122,13 +123,15 @@ router.post('/', requireAuth, validate(createSchema), async (req, res, next) => 
     const match = await prisma.match.create({
       data: {
         title: data.title,
-        venue: data.venue,
-        city: data.city,
-        lat: data.lat,
-        lng: data.lng,
+        venue: court.name,
+        city: court.city,
+        lat: court.lat,
+        lng: court.lng,
+        courtId: court.id,
         scheduledAt: data.scheduledAt,
         durationMin: data.durationMin,
         playerLimit: data.playerLimit,
+        level: data.level ?? 'ALL',
         communityId: data.communityId || null,
         creatorId: req.user.id,
         players: { create: { userId: req.user.id } },

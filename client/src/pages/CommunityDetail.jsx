@@ -1,82 +1,163 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, MapPin, Plus, UserPlus, Users } from 'lucide-react';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import MatchCard from '../components/MatchCard.jsx';
-
-const SKILLS = { 1: '1.0', 2: '2.0', 3: '3.0', 4: '4.0', 5: '5.0' };
+import PageHead, { initials } from '../components/app/PageHead.jsx';
+import GameCard from '../components/discover/GameCard.jsx';
+import '../discover.css';
+import '../appPages.css';
 
 export default function CommunityDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey: ['community', id],
     queryFn: () => api(`/communities/${id}`),
   });
 
   const join = useMutation({
     mutationFn: () => api(`/communities/${id}/join`, { method: 'POST' }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['community', id] }),
-    onError: (e) => window.alert(e.message),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['community', id] });
+      qc.invalidateQueries({ queryKey: ['communities'] });
+    },
   });
 
-  if (isLoading || !data) return <p className="muted">Loading…</p>;
+  if (isLoading || error || !data) {
+    return (
+      <div className="dx">
+        <PageHead
+          back={{ to: '/communities', label: 'Communities' }}
+          title={error ? 'Community not found' : 'Loading'}
+          dot={false}
+        />
+        {error && (
+          <div className="dx-wrap">
+            <p className="dx-card-error">{error.message}</p>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const { community, matches, isMember } = data;
+  const members = community.members;
 
   return (
-    <div>
-      <div className="page-head">
-        <h1>{community.name}</h1>
-        {!isMember && (
+    <div className="dx">
+      <PageHead
+        back={{ to: '/communities', label: 'Communities' }}
+        kicker="Community"
+        title={community.name}
+        sub={community.description || 'Pickleball community'}
+      >
+        {isMember ? (
+          <>
+            <span className="ap-flag is-good">
+              <Check size={14} aria-hidden="true" /> You’re a member
+            </span>
+            <Link to={`/matches/new?community=${id}`} className="ap-btn ap-btn-lime ap-btn-sm">
+              <Plus size={16} aria-hidden="true" /> New game here
+            </Link>
+          </>
+        ) : (
           <button
-            className="btn btn-primary"
+            type="button"
+            className="ap-btn ap-btn-lime ap-btn-sm"
             onClick={() => join.mutate()}
             disabled={join.isPending}
           >
+            <UserPlus size={16} aria-hidden="true" />
             {join.isPending ? 'Joining…' : 'Join community'}
           </button>
         )}
-      </div>
-      <p className="muted">
-        {community.description} · {community.city} · led by{' '}
-        {community.owner.profile?.displayName}
-      </p>
+      </PageHead>
 
-      <h2>Upcoming matches</h2>
-      {matches.length === 0 ? (
-        <p className="muted">
-          No upcoming matches.{' '}
-          {isMember && <Link to={`/matches/new?community=${id}`}>Create one</Link>}
-        </p>
-      ) : (
-        <div className="card-list">
-          {matches.map((m) => (
-            <MatchCard key={m.id} match={m} meId={user.id} />
-          ))}
+      <div className="dx-wrap">
+        <div className="ap-chips">
+          <span className="ap-chip">
+            <Users size={15} aria-hidden="true" /> {members.length} {members.length === 1 ? 'member' : 'members'}
+          </span>
+          {community.city && (
+            <span className="ap-chip">
+              <MapPin size={15} aria-hidden="true" /> {community.city}
+            </span>
+          )}
+          <span className="ap-chip">Led by {community.owner.profile?.displayName}</span>
         </div>
-      )}
-      {isMember && (
-        <Link className="btn btn-ghost" to={`/matches/new?community=${id}`}>
-          + New match in this community
-        </Link>
-      )}
-
-      <h2>Members ({community.members.length})</h2>
-      <div className="card-list">
-        {community.members.map((m) => (
-          <div key={m.id} className="card player-card">
-            <div>
-              <strong>{m.user.profile?.displayName}</strong>
-              <span className="badge badge-skill">{SKILLS[m.user.profile?.skillLevel]}</span>
-              {m.userId === community.ownerId && (
-                <span className="badge badge-skill">owner</span>
-              )}
-            </div>
-            <div className="muted small">{m.user.profile?.city || ''}</div>
-          </div>
-        ))}
+        {join.isError && (
+          <p className="dx-card-error" role="alert">
+            {join.error.message}
+          </p>
+        )}
       </div>
+
+      <section className="dx-wrap ap-section" aria-labelledby="cd-games">
+        <h2 id="cd-games" className="ap-h">
+          Upcoming games
+        </h2>
+        {matches.length === 0 ? (
+          <div className="ap-empty">
+            <p className="ap-empty-title">Nothing planned yet.</p>
+            <p>{isMember ? 'Start a game and rally the crew.' : 'Join the community to start games here.'}</p>
+            {isMember && (
+              <div className="ap-empty-actions">
+                <Link to={`/matches/new?community=${id}`} className="ap-btn ap-btn-forest ap-btn-sm">
+                  <Plus size={16} aria-hidden="true" /> Start a game
+                </Link>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="ap-cards">
+            {matches.map((m) => (
+              <GameCard
+                key={m.id}
+                match={{ ...m, community: null }}
+                meId={user.id}
+                onOpen={(mid) => navigate(`/matches/${mid}`)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="dx-wrap ap-section" aria-labelledby="cd-members">
+        <h2 id="cd-members" className="ap-h">
+          Members
+        </h2>
+        <ul className="ap-tiles ap-tiles-wide">
+          {members.map((m, i) => {
+            const p = m.user.profile;
+            return (
+              <li key={m.id} className={`ap-tile${m.userId === user.id ? ' is-me' : ''}`}>
+                <span className="ap-avatar" data-i={i % 3} aria-hidden="true">
+                  {initials(p?.displayName)}
+                </span>
+                <div className="ap-tile-main">
+                  <p className="ap-tile-name">{p?.displayName}</p>
+                  <p className="ap-tile-meta">
+                    {p?.city || 'Pickleball player'}
+                    {m.userId === community.ownerId && <b className="ap-tag">Owner</b>}
+                    {m.userId === user.id && <b className="ap-tag is-you">You</b>}
+                  </p>
+                </div>
+                <div className="dx-level" aria-label={`Skill level ${p?.skillLevel ?? 'unknown'}`}>
+                  <span aria-hidden="true">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <i key={n} className={n <= (p?.skillLevel ?? 0) ? 'on' : undefined} />
+                    ))}
+                  </span>
+                  <b>{p?.skillLevel ? `${p.skillLevel}.0` : '—'}</b>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }

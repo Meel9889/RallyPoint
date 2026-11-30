@@ -69,7 +69,11 @@ router.get('/:id', requireAuth, async (req, res, next) => {
     if (!community) throw new ApiError(404, 'NOT_FOUND', 'Community not found');
 
     const matches = await prisma.match.findMany({
-      where: { communityId: community.id, status: { in: ['OPEN', 'FULL'] } },
+      where: {
+        communityId: community.id,
+        status: { in: ['OPEN', 'FULL'] },
+        scheduledAt: { gte: new Date() }, // upcoming only
+      },
       include: { players: { select: { userId: true } } },
       orderBy: { scheduledAt: 'asc' },
     });
